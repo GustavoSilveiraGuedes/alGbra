@@ -1,13 +1,24 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
-import { UserCircle, ChevronLeft, ChevronRight, ShieldAlert, BookOpen, Layers, Users, Sigma, Flame } from "lucide-react";
+import { UserCircle, ChevronLeft, ChevronRight, ShieldAlert, BookOpen, Layers, Users, Sigma, Flame, Pencil } from "lucide-react";
+import { NewPasswordModal } from "../components/NewPasswordModal";
+import { DeleteAccountModal } from "../components/DeleteAccountModal";
+import { AdminCrudModal } from "../components/AdminCrudModal";
 import "../styles/account.css";
 
 export function Profile() {
-  const { user, logout, getHistoricoParticipacoes } = useAuth();
+  const { user, logout, getHistoricoParticipacoes, atualizarFotoPerfil } = useAuth();
 
   const [participacoes, setParticipacoes] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
+
+  // Estados de controle para os modais
+  const [isNewPassOpen, setIsNewPassOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [tipoModalAdmin, setTipoModalAdmin] = useState(null); // "materia", "conteudo", "formula", "usuario" ou null
+
+  // Referência para o input de arquivo invisível (upload da foto pelo lápis)
+  const fileInputRef = useRef(null);
 
   const carregarHistorico = useCallback(async () => {
     if (user?.id) {
@@ -125,6 +136,17 @@ export function Profile() {
     daysArray.push(d);
   }
 
+  // Função disparada ao selecionar uma imagem no input de arquivo via lápis
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (file && user?.id) {
+      const result = await atualizarFotoPerfil(user.id, file);
+      if (!result.success) {
+        alert("Erro ao alterar foto de perfil: " + result.message);
+      }
+    }
+  };
+
   if (!user) {
     return (
         <div className="account-container fade-in">
@@ -141,14 +163,48 @@ export function Profile() {
       <div className="account-container fade-in">
         <div className="profile-layout-card">
 
-          {/* COLUNA 1: AVATAR E PAINEL ADMIN */}
+          {/* COLUNA 1: AVATAR, LÁPIS DE UPLOAD E PAINEL ADMIN */}
           <div className="profile-left-col">
-            <div className="profile-avatar-wrapper">
+            <div className="profile-avatar-wrapper" style={{ position: "relative", display: "inline-block" }}>
               {avatarUrl ? (
                   <img src={avatarUrl} alt={user.nome || "Foto de perfil"} className="profile-avatar-img" />
               ) : (
                   <UserCircle size={110} strokeWidth={1.5} className="text-secondary" />
               )}
+
+              {/* Botão de lápis para disparar o upload de imagem */}
+              <button
+                  type="button"
+                  onClick={() => fileInputRef.current.click()}
+                  title="Alterar foto de perfil"
+                  style={{
+                    position: "absolute",
+                    bottom: "5px",
+                    right: "5px",
+                    backgroundColor: "#12131a",
+                    border: "1px solid #3d3566",
+                    borderRadius: "50%",
+                    width: "32px",
+                    height: "32px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    color: "#ff9600",
+                    transition: "all 0.2s ease"
+                  }}
+              >
+                <Pencil size={16} />
+              </button>
+
+              {/* Input file invisível controlado pela ref */}
+              <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/*"
+                  style={{ display: "none" }}
+              />
             </div>
 
             {user.isAdmin && (
@@ -158,10 +214,10 @@ export function Profile() {
                     <span>Painel de Administração</span>
                   </div>
                   <div className="admin-actions-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
-                    <button className="btn-admin-action"><Sigma size={16} /> Fórmulas</button>
-                    <button className="btn-admin-action"><BookOpen size={16} /> Conteúdos</button>
-                    <button className="btn-admin-action"><Layers size={16} /> Matérias</button>
-                    <button className="btn-admin-action"><Users size={16} /> Usuários</button>
+                    <button onClick={() => setTipoModalAdmin("formula")} className="btn-admin-action"><Sigma size={16} /> Fórmulas</button>
+                    <button onClick={() => setTipoModalAdmin("conteudo")} className="btn-admin-action"><BookOpen size={16} /> Conteúdos</button>
+                    <button onClick={() => setTipoModalAdmin("materia")} className="btn-admin-action"><Layers size={16} /> Matérias</button>
+                    <button onClick={() => setTipoModalAdmin("usuario")} className="btn-admin-action"><Users size={16} /> Usuários</button>
                   </div>
                 </div>
             )}
@@ -178,8 +234,8 @@ export function Profile() {
             </div>
 
             <div className="profile-actions-group">
-              <button className="btn-profile-outline">Alterar senha</button>
-              <button className="btn-profile-danger">Excluir conta</button>
+              <button onClick={() => setIsNewPassOpen(true)} className="btn-profile-outline">Alterar senha</button>
+              <button onClick={() => setIsDeleteModalOpen(true)} className="btn-profile-danger">Excluir conta</button>
               <button onClick={logout} className="btn-profile-solid">Sair da conta</button>
             </div>
           </div>
@@ -251,6 +307,27 @@ export function Profile() {
           </div>
 
         </div>
+
+        {/* Modal de digitação da nova senha */}
+        <NewPasswordModal
+            isOpen={isNewPassOpen}
+            email={user.email}
+            onClose={() => setIsNewPassOpen(false)}
+        />
+
+        {/* Modal de exclusão de conta */}
+        <DeleteAccountModal
+            isOpen={isDeleteModalOpen}
+            user={user}
+            onClose={() => setIsDeleteModalOpen(false)}
+        />
+
+        {/* Modal genérico de gerenciamento Admin (Matérias, Conteúdos, Fórmulas e Usuários) */}
+        <AdminCrudModal
+            isOpen={tipoModalAdmin !== null}
+            tipo={tipoModalAdmin}
+            onClose={() => setTipoModalAdmin(null)}
+        />
       </div>
   );
 }

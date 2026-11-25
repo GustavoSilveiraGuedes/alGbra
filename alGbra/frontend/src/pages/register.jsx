@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
+import { VerifyEmail } from "../components/VerifyEmail";
 
 export function Register() {
   const [nome, setNome] = useState("");
@@ -9,11 +10,16 @@ export function Register() {
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(false); // Declaração do estado carregando
+  const [carregando, setCarregando] = useState(false);
 
-  const { register, handleGoogleCallback } = useAuth();
+  // Estados para controlar o modal de verificação
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
+
+  const { register, enviarCodigo, verificarCodigo, handleGoogleCallback } = useAuth();
   const navigate = useNavigate();
 
+  // 1. Ao submeter, chama o context para disparar o e-mail via Brevo
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErro("");
@@ -24,12 +30,53 @@ export function Register() {
     }
 
     setCarregando(true);
-    const result = await register(nome, email, senha);
+
+    const result = await enviarCodigo(email);
+
+    setCarregando(false);
 
     if (!result.success) {
       setErro(result.message);
+      return;
     }
+
+    // Sucesso: guarda o e-mail e abre o modal travando o fluxo
+    setRegisteredEmail(email);
+    setIsVerifyModalOpen(true);
+  };
+
+  // 2. Quando o usuário digita os 6 dígitos no modal
+  const handleVerifyCode = async (code) => {
+    setErro("");
+    setCarregando(true);
+
+    // Valida o código no backend via context
+    const verifyResult = await verificarCodigo(registeredEmail, code);
+
+    if (!verifyResult.success) {
+      setErro(verifyResult.message);
+      setCarregando(false);
+      return;
+    }
+
+    // Código correto! Agora faz o cadastro real no sistema
+    const registerResult = await register(nome, registeredEmail, senha);
+
     setCarregando(false);
+
+    if (!registerResult.success) {
+      setErro(registerResult.message);
+      setIsVerifyModalOpen(false);
+      return;
+    }
+
+    setIsVerifyModalOpen(false);
+    navigate("/profile");
+  };
+
+  // 3. Reenviar código
+  const handleResendCode = async () => {
+    await enviarCodigo(registeredEmail);
   };
 
   return (
@@ -86,7 +133,7 @@ export function Register() {
             </div>
 
             <button type="submit" className="btn-account" disabled={carregando}>
-              {carregando ? "Cadastrando..." : "Cadastrar"}
+              {carregando ? "Enviando código..." : "Cadastrar"}
             </button>
           </form>
 
@@ -112,6 +159,15 @@ export function Register() {
             </Link>
           </p>
         </div>
+
+        {/* Modal de verificação de e-mail */}
+        <VerifyEmail
+            isOpen={isVerifyModalOpen}
+            email={registeredEmail}
+            onVerify={handleVerifyCode}
+            onResend={handleResendCode}
+            onChangeEmail={() => setIsVerifyModalOpen(false)}
+        />
       </div>
   );
 }

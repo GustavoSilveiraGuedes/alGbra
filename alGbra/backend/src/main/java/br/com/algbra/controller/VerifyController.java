@@ -1,6 +1,6 @@
-package com.algbra.controller;
+package br.com.algbra.controller;
 
-import com.algbra.service.EmailService;
+import br.com.algbra.service.EmailService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

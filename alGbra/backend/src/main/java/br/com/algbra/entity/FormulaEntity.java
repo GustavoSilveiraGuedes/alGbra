@@ -32,15 +32,6 @@ public class FormulaEntity {
     @Column(name = "alias_pt2", length = 100)
     private String aliasPT2;
 
-    @Column(name = "nome_en", nullable = false, unique = true, length = 100)
-    private String nomeEN;
-
-    @Column(name = "alias_en1", length = 100)
-    private String aliasEN1;
-
-    @Column(name = "alias_en2", length = 100)
-    private String aliasEN2;
-
     @Column(name = "imagem_url", nullable = false, length = 255)
     private String imagemUrl;
 
@@ -56,13 +47,12 @@ public class FormulaEntity {
     @Column(name = "autor", length = 100)
     private String autor;
 
-    @Column(name = "descricao", nullable = false, length = 2000)
+    @Column(name = "descricao", nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
     @Column(name = "video_url", nullable = false, length = 255)
     private String videoUrl;
 
-    // Relacionamento com Conteudo (ignora a lista de fórmulas de volta e a matéria recursiva)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "conteudo_id", nullable = false)
     @JsonIgnoreProperties({"formulas", "hibernateLazyInitializer", "handler"})

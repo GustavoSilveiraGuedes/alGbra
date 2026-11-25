@@ -118,7 +118,6 @@ export function DailyChallenge() {
         }
     }, [guesses, isWon, isGameOver, storageKey, user]);
 
-    // Função robusta para disparar a requisição POST para o backend
     const salvarParticipacao = async (acertou) => {
         if (!user?.id) return;
         try {
@@ -194,10 +193,7 @@ export function DailyChallenge() {
             return (
                 f.nomePT?.toLowerCase().includes(cleanTerm) ||
                 f.aliasPT1?.toLowerCase().includes(cleanTerm) ||
-                f.aliasPT2?.toLowerCase().includes(cleanTerm) ||
-                f.nomeEN?.toLowerCase().includes(cleanTerm) ||
-                f.aliasEN1?.toLowerCase().includes(cleanTerm) ||
-                f.aliasEN2?.toLowerCase().includes(cleanTerm)
+                f.aliasPT2?.toLowerCase().includes(cleanTerm)
             );
         });
 
@@ -219,14 +215,12 @@ export function DailyChallenge() {
         const updatedGuesses = [formula, ...guesses];
         setGuesses(updatedGuesses);
 
-        // Se acertou
         if (targetFormula && Number(formula.id) === Number(targetFormula.id)) {
             setIsWon(true);
             await salvarParticipacao(true);
             return;
         }
 
-        // Se esgotou as tentativas (Derrota)
         if (updatedGuesses.length >= MAX_ATTEMPTS) {
             setIsGameOver(true);
             await salvarParticipacao(false);

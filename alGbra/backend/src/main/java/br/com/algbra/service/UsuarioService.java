@@ -14,8 +14,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -52,7 +56,8 @@ public class UsuarioService {
         novoUsuario.setNome(dto.getNome().trim());
         novoUsuario.setEmail(dto.getEmail().trim());
         novoUsuario.setSenha(passwordEncoder.encode(dto.getSenha()));
-        novoUsuario.setIsAdmin(false); // Define como falso por padrão para novos cadastros
+        novoUsuario.setFotoUrl(null); // Inicia sem foto
+        novoUsuario.setIsAdmin(false);
 
         UsuarioEntity usuarioSalvo = usuarioRepository.save(novoUsuario);
 
@@ -61,7 +66,7 @@ public class UsuarioService {
                 usuarioSalvo.getNome(),
                 usuarioSalvo.getEmail(),
                 usuarioSalvo.getFotoUrl(),
-                usuarioSalvo.getIsAdmin() // <-- 5º parâmetro adicionado
+                usuarioSalvo.getIsAdmin()
         );
     }
 
@@ -90,7 +95,7 @@ public class UsuarioService {
                 usuario.getNome(),
                 usuario.getEmail(),
                 usuario.getFotoUrl(),
-                usuario.getIsAdmin() // <-- 5º parâmetro adicionado
+                usuario.getIsAdmin()
         );
     }
 
@@ -110,25 +115,20 @@ public class UsuarioService {
             GoogleIdToken.Payload payload = idToken.getPayload();
             String email = payload.getEmail();
             String nome = (String) payload.get("name");
-            String picture = (String) payload.get("picture"); // URL enviada pelo token do Google
 
             Optional<UsuarioEntity> usuarioOpt = usuarioRepository.findByEmail(email);
 
             UsuarioEntity usuario;
             if (usuarioOpt.isPresent()) {
                 usuario = usuarioOpt.get();
-                // Atualiza a foto no banco caso tenha mudado no perfil do Google
-                if (picture != null && !picture.equals(usuario.getFotoUrl())) {
-                    usuario.setFotoUrl(picture);
-                    usuario = usuarioRepository.save(usuario);
-                }
+                // Google apenas autentica, não mexe mais na foto de perfil
             } else {
                 usuario = new UsuarioEntity();
                 usuario.setNome(nome);
                 usuario.setEmail(email);
                 usuario.setSenha(null);
-                usuario.setFotoUrl(picture);
-                usuario.setIsAdmin(false); // Define como falso por padrão para cadastros via Google
+                usuario.setFotoUrl(null); // Cadastra sem foto (será adicionada via upload manual)
+                usuario.setIsAdmin(false);
                 usuario = usuarioRepository.save(usuario);
             }
 
@@ -137,11 +137,117 @@ public class UsuarioService {
                     usuario.getNome(),
                     usuario.getEmail(),
                     usuario.getFotoUrl(),
-                    usuario.getIsAdmin() // <-- 5º parâmetro adicionado
+                    usuario.getIsAdmin()
             );
 
         } catch (Exception e) {
             throw new IllegalArgumentException("Falha ao autenticar com o Google: " + e.getMessage());
         }
+    }
+
+    public void alterarSenha(String email, String novaSenha) {
+        if (novaSenha == null || novaSenha.trim().length() < 6) {
+            throw new IllegalArgumentException("A nova senha deve ter no mínimo 6 caracteres.");
+        }
+
+        UsuarioEntity usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
+        usuarioRepository.save(usuario);
+    }
+
+    public void excluirConta(Integer id) {
+        UsuarioEntity usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+
+        // Opcional: apagar a foto física da pasta usuariosImg ao excluir a conta
+        File raizProjeto = new File(System.getProperty("user.dir"));
+        File pastaDestino = new File(raizProjeto, "frontend/public/usuariosImg");
+        File[] arquivosAntigos = pastaDestino.listFiles((dir, name) -> name.startsWith(id + "."));
+        if (arquivosAntigos != null) {
+            for (File antigo : arquivosAntigos) {
+                antigo.delete();
+            }
+        }
+
+        usuarioRepository.delete(usuario);
+    }
+
+    public UsuarioRespostaDTO atualizarFotoPerfil(Integer usuarioId, MultipartFile imagem) throws IOException {
+        if (imagem == null || imagem.isEmpty()) {
+            throw new IllegalArgumentException("A imagem de perfil é obrigatória.");
+        }
+
+        UsuarioEntity usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado com o ID: " + usuarioId));
+
+        File raizProjeto = new File(System.getProperty("user.dir"));
+        File pastaDestino = new File(raizProjeto, "frontend/public/usuariosImg");
+
+        if (!pastaDestino.exists()) {
+            pastaDestino.mkdirs();
+        }
+
+        String nomeOriginal = imagem.getOriginalFilename();
+        String extensao = ".jpg";
+        if (nomeOriginal != null && nomeOriginal.contains(".")) {
+            extensao = nomeOriginal.substring(nomeOriginal.lastIndexOf("."));
+        }
+
+        // Remove fotos antigas do mesmo usuário na pasta para não acumular lixo
+        File[] arquivosAntigos = pastaDestino.listFiles((dir, name) -> name.startsWith(usuarioId + "."));
+        if (arquivosAntigos != null) {
+            for (File antigo : arquivosAntigos) {
+                antigo.delete();
+            }
+        }
+
+        // Salva o novo arquivo nomeado com o ID do usuário
+        String nomeArquivo = usuarioId + extensao;
+        File arquivoDestino = new File(pastaDestino, nomeArquivo);
+        imagem.transferTo(arquivoDestino.getAbsoluteFile());
+
+        String imagemUrl = "/usuariosImg/" + nomeArquivo;
+
+        usuario.setFotoUrl(imagemUrl);
+        UsuarioEntity usuarioSalvo = usuarioRepository.save(usuario);
+
+        return new UsuarioRespostaDTO(
+                usuarioSalvo.getId(),
+                usuarioSalvo.getNome(),
+                usuarioSalvo.getEmail(),
+                usuarioSalvo.getFotoUrl(),
+                usuarioSalvo.getIsAdmin()
+        );
+    }
+
+    public List<UsuarioRespostaDTO> listarTodos() {
+        return usuarioRepository.findAll()
+                .stream()
+                .map(u -> new UsuarioRespostaDTO(
+                        u.getId(),
+                        u.getNome(),
+                        u.getEmail(),
+                        u.getFotoUrl(),
+                        u.getIsAdmin()
+                ))
+                .toList();
+    }
+
+    public UsuarioRespostaDTO alternarAdmin(Integer id, Boolean isAdmin) {
+        UsuarioEntity usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado com o ID: " + id));
+
+        usuario.setIsAdmin(isAdmin);
+        UsuarioEntity usuarioSalvo = usuarioRepository.save(usuario);
+
+        return new UsuarioRespostaDTO(
+                usuarioSalvo.getId(),
+                usuarioSalvo.getNome(),
+                usuarioSalvo.getEmail(),
+                usuarioSalvo.getFotoUrl(),
+                usuarioSalvo.getIsAdmin()
+        );
     }
 }
