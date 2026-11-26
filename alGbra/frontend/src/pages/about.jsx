@@ -1,51 +1,41 @@
-import minhaFoto from "../assets/visual/euRedondo.png";
-
 export function About() {
   return (
     <div className="container py-5 fade-in">
       <div className="about-wrapper mx-auto">
         <section className="about-section mb-5">
-          <h1 className="about-title text-center mb-5">Sobre Mim</h1>
+          <h1 className="about-title text-center mb-5">Sobre o Projeto</h1>
 
           <div className="about-content-container">
-            <div className="about-avatar-wrapper">
-              <img
-                src={minhaFoto}
-                alt="Foto de perfil"
-                className="about-avatar-img"
-              />
-            </div>
-
             <div className="about-text-content">
               <p>
-                Sou natural de Cruzeiro do Oeste, no Paraná, onde nasci e cresci. Meu interesse pela área de programação começou por volta dos 12 anos, quando comecei a assistir vídeos sobre tecnologia e desenvolvimento de software. Desde então, passei a me interessar cada vez mais pelo funcionamento dos sistemas e pela criação de soluções digitais.
+                O <strong>alGbra</strong> é uma plataforma web desenvolvida para centralizar e facilitar a consulta de fórmulas das ciências exatas, organizadas de forma estruturada por matérias e conteúdos específicos. O objetivo principal é oferecer um ambiente rápido, intuitivo e acessível para estudantes e entusiastas revisarem conceitos fundamentais.
               </p>
 
               <p>
-                Com o objetivo de aprofundar meus conhecimentos, ingressei no curso Técnico em Informática integrado ao ensino médio no Instituto Federal do Paraná (IFPR), Campus Umuarama, onde tive a oportunidade de desenvolver habilidades em programação e tecnologia.
+                Além do catálogo detalhado — que reúne descrições, contexto histórico, variáveis envolvidas e videoaulas de apoio —, o sistema conta com um <strong>Desafio Diário</strong> interativo. Essa funcionalidade utiliza mecânicas de dedução lógica para estimular a memorização ativa e o raciocínio analítico sobre as propriedades de cada fórmula.
               </p>
 
               <p>
-                Atualmente, pretendo continuar minha formação acadêmica cursando Ciência da Computação na Universidade Estadual de Maringá (UEM), com o objetivo de atuar profissionalmente na área de desenvolvimento de software e contribuir com soluções tecnológicas inovadoras.
+                Projetado sob uma arquitetura Full-Stack moderna, o sistema integra uma interface responsiva em React com uma API RESTful robusta em Spring Boot, garantindo escalabilidade, controle de acesso e gerenciamento dinâmico de todo o acervo educacional.
               </p>
             </div>
           </div>
         </section>
 
         <section className="tech-stack-section text-center">
-          <h2 className="tech-stack-title mb-4">Linguagens Usadas</h2>
+          <h2 className="tech-stack-title mb-4">Tecnologias Utilizadas</h2>
 
           <div className="tech-stack-card">
             <div className="tech-column">
               <h3 className="tech-column-title">Front-End</h3>
               <div className="tech-badges-group">
-                <span className="tech-badge">react</span>
-                <span className="tech-badge">vite</span>
-                <span className="tech-badge">bootstrap</span>
-                <span className="tech-badge">html</span>
-                <span className="tech-badge">css</span>
-                <span className="tech-badge">js</span>
-                <span className="tech-badge">json</span>
+                <span className="tech-badge">React</span>
+                <span className="tech-badge">Vite</span>
+                <span className="tech-badge">Bootstrap</span>
+                <span className="tech-badge">HTML5</span>
+                <span className="tech-badge">CSS3</span>
+                <span className="tech-badge">JavaScript</span>
+                <span className="tech-badge">JSON</span>
               </div>
             </div>
 
@@ -54,8 +44,8 @@ export function About() {
             <div className="tech-column">
               <h3 className="tech-column-title">Back-End</h3>
               <div className="tech-badges-group">
-                <span className="tech-badge">Java - SpringBoot</span>
-                <span className="tech-badge">Sql</span>
+                <span className="tech-badge">Java - Spring Boot</span>
+                <span className="tech-badge">MySQL</span>
               </div>
             </div>
           </div>

@@ -30,7 +30,7 @@ public class UsuarioEntity {
     @Column(name = "senha", length = 255) // Pode ser nula (ex: login via Google)
     private String senha;
 
-    @Column(name = "foto_url", length = 500)
+    @Column(name = "foto_url", length = 255)
     private String fotoUrl;
 
     @Column(name = "is_admin", nullable = false, columnDefinition = "boolean default false")
