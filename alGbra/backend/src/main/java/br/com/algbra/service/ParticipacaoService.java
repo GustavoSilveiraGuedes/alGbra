@@ -60,7 +60,7 @@ public class ParticipacaoService {
                     ParticipacaoEntity participacao = new ParticipacaoEntity();
                     participacao.setUsuario(usuario);
                     participacao.setDesafioDiario(desafioHoje);
-                    participacao.setAcertou((byte) (acertou ? 1 : 0));
+                    participacao.setAcertou(Boolean.TRUE.equals(acertou));
 
                     return participacaoRepository.save(participacao);
                 });

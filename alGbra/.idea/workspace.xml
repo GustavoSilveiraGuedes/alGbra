@@ -5,10 +5,40 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ec724ed2-bb48-47b4-97cf-7bdd89099f0a" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/NewNameModal.jsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/pages/Rank.jsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/styles/rank.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/entity/ParticipacaoId.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/entity/UsuarioEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/entity/UsuarioEntity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/pages/about.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/about.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/controller/UsuarioController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/controller/UsuarioController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/entity/ParticipacaoEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/entity/ParticipacaoEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/repository/ParticipacaoRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/repository/ParticipacaoRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/service/ParticipacaoService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/service/ParticipacaoService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/service/UsuarioService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/br/com/algbra/service/UsuarioService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/resources/data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/data.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/target/classes/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/target/classes/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/target/classes/br/com/algbra/entity/ParticipacaoEntity.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/target/classes/br/com/algbra/entity/ParticipacaoEntity.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/target/classes/br/com/algbra/entity/ParticipacaoId.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/target/classes/br/com/algbra/entity/UsuarioEntity.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/target/classes/br/com/algbra/entity/UsuarioEntity.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/target/classes/data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/backend/target/classes/data.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/database/algbraScript.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/public/usuariosImg/1.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/public/usuariosImg/3.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/App.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/AdminCrudModal.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/AdminCrudModal.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/Header.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/Header.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/context/AuthContext.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/context/AuthContext.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/about.jsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/profile.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Profile.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/styles/global.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/styles/global.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../astah/alGbra.asta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../astah/classDiagram.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../astah/classDiagram.png.bak" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../astah/useCaseDiagram.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../astah/useCaseDiagram.png.bak" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../mySQL/diagramaRelacional.mwb" beforeDir="false" afterPath="$PROJECT_DIR$/../mySQL/diagramaRelacional.mwb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../mySQL/diagramaRelacional.mwb.bak" beforeDir="false" afterPath="$PROJECT_DIR$/../mySQL/diagramaRelacional.mwb.bak" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../mySQL/diagramaRelacional.png" beforeDir="false" afterPath="$PROJECT_DIR$/../mySQL/diagramaRelacional.png" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,61 +62,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.349700890107538E-4" />
-      <entry key="MS500" value="0.4389998764681183" />
-      <entry key="S2" value="4.171737116843724" />
-      <entry key="S5" value="8.96225298212107" />
-      <entry key="S10" value="12.169506370269506" />
-      <entry key="S30" value="15.158994306323892" />
-      <entry key="S60" value="16.04671499293907" />
-      <entry key="M2" value="16.519564558495254" />
-      <entry key="M5" value="17.49189319192862" />
-      <entry key="M10" value="21.417370503221626" />
-      <entry key="M15" value="25.955099741031017" />
-      <entry key="M30" value="37.638771038522194" />
-      <entry key="H1" value="55.38993249289271" />
-      <entry key="H2" value="82.445137923315" />
-      <entry key="H4" value="130.02650202109035" />
-      <entry key="D1" value="440.63120389763793" />
-      <entry key="W1" value="659.3302638414099" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0000000000002305" />
+      <entry key="S60" value="1.0000006797511034" />
+      <entry key="M2" value="1.0012170927371464" />
+      <entry key="M5" value="1.1404224616634826" />
+      <entry key="M10" value="1.9809945131829758" />
+      <entry key="M15" value="3.566432692240696" />
+      <entry key="M30" value="12.197537943022134" />
+      <entry key="H1" value="36.17783885290445" />
+      <entry key="H2" value="79.64477362655867" />
+      <entry key="H4" value="144.7041515225718" />
+      <entry key="D1" value="489.1236850408714" />
+      <entry key="W1" value="737.364486803682" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0000000000083002" />
-      <entry key="MS500" value="1.0060787904418391" />
-      <entry key="S2" value="1.2792249957375377" />
-      <entry key="S5" value="1.6003184861606172" />
-      <entry key="S10" value="1.7748022239001493" />
-      <entry key="S30" value="1.9184671323157665" />
-      <entry key="S60" value="1.958367254336879" />
-      <entry key="M2" value="1.9795497909019224" />
-      <entry key="M5" value="2.0425398575709517" />
-      <entry key="M10" value="2.2221184888492074" />
-      <entry key="M15" value="2.3744297235102714" />
-      <entry key="M30" value="2.6904081677647778" />
-      <entry key="H1" value="3.169789478796274" />
-      <entry key="H2" value="4.112646192143512" />
-      <entry key="H4" value="6.131652312494261" />
-      <entry key="D1" value="34.07815327866496" />
-      <entry key="W1" value="61.25555904779824" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="8.723900043759471E-266" />
+      <entry key="S30" value="4.435101472506996E-89" />
+      <entry key="S60" value="6.659998378087999E-45" />
+      <entry key="M2" value="8.26206523787777E-23" />
+      <entry key="M5" value="1.9576823440519706E-9" />
+      <entry key="M10" value="7.938524700787448E-5" />
+      <entry key="M15" value="0.002978684454277752" />
+      <entry key="M30" value="0.11995144282524195" />
+      <entry key="H1" value="0.821050160307496" />
+      <entry key="H2" value="2.4274848119434878" />
+      <entry key="H4" value="5.113954871288057" />
+      <entry key="D1" value="33.36953052696911" />
+      <entry key="W1" value="62.55340885093916" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="3.278268707479223E-4" />
-      <entry key="MS500" value="0.5660793400206005" />
-      <entry key="S2" value="4.945373740151841" />
-      <entry key="S5" value="10.271090199764249" />
-      <entry key="S10" value="13.773232271565355" />
-      <entry key="S30" value="17.013169191261056" />
-      <entry key="S60" value="17.971900038315642" />
-      <entry key="M2" value="18.48225129815507" />
-      <entry key="M5" value="19.52752270032793" />
-      <entry key="M10" value="23.63578583254684" />
-      <entry key="M15" value="28.326868607076754" />
-      <entry key="M30" value="40.32751542348688" />
-      <entry key="H1" value="58.558502053997344" />
-      <entry key="H2" value="86.55673571620922" />
-      <entry key="H4" value="136.15705369387544" />
-      <entry key="D1" value="474.7070939568167" />
-      <entry key="W1" value="720.5851783442405" />
+      <entry key="MS100" value="0.7169776240079136" />
+      <entry key="MS500" value="0.9356234978314001" />
+      <entry key="S2" value="0.9835020740262483" />
+      <entry key="S5" value="0.9933678773166055" />
+      <entry key="S10" value="0.9966784222188245" />
+      <entry key="S30" value="0.9988915792639106" />
+      <entry key="S60" value="0.9994463155863976" />
+      <entry key="M2" value="1.0009394258714697" />
+      <entry key="M5" value="1.1402100274346172" />
+      <entry key="M10" value="1.9805561634890054" />
+      <entry key="M15" value="3.5686861255275018" />
+      <entry key="M30" value="12.31651347490357" />
+      <entry key="H1" value="36.99778656071002" />
+      <entry key="H2" value="82.07115037642527" />
+      <entry key="H4" value="149.81697569117026" />
+      <entry key="D1" value="522.4910315649009" />
+      <entry key="W1" value="799.9172447557025" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -181,6 +211,9 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="UnknownFeatures">
+    <option featureType="com.intellij.fileTypeFactory" implementationName=".env" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -66,7 +66,7 @@ export function Header() {
               <span className="streak-count">{streakCount}</span>
             </div>
 
-            <Link to="/about" className="nav-link-about">About</Link>
+            <Link to="/rank" className="nav-link-rank">Rank</Link>
           </div>
 
           <a href="#" onClick={handleUserClick} className="nav-user-desktop">

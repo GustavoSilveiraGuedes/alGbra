@@ -33,5 +33,5 @@ public class ParticipacaoEntity {
     private DesafioDiarioEntity desafioDiario;
 
     @Column(name = "acertou", nullable = false)
-    private Byte acertou; // 1 para acertou, 0 para errou
+    private Boolean acertou;
 }

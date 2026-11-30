@@ -5,6 +5,7 @@ import br.com.algbra.dto.GoogleLoginDTO;
 import br.com.algbra.dto.LoginDTO;
 import br.com.algbra.dto.UsuarioRespostaDTO;
 import br.com.algbra.entity.UsuarioEntity;
+import br.com.algbra.repository.ParticipacaoRepository;
 import br.com.algbra.repository.UsuarioRepository;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -27,6 +29,9 @@ public class UsuarioService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private ParticipacaoRepository participacaoRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -157,9 +162,36 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    public UsuarioRespostaDTO atualizarNome(Integer id, String novoNome) {
+        if (novoNome == null || novoNome.trim().isEmpty()) {
+            throw new IllegalArgumentException("O campo nome é obrigatório.");
+        }
+        String nomeLimpo = novoNome.trim();
+        if (nomeLimpo.length() < 2 || nomeLimpo.length() > 100) {
+            throw new IllegalArgumentException("O nome deve ter entre 2 e 100 caracteres.");
+        }
+
+        UsuarioEntity usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado com o ID: " + id));
+
+        usuario.setNome(nomeLimpo);
+        UsuarioEntity usuarioSalvo = usuarioRepository.save(usuario);
+
+        return new UsuarioRespostaDTO(
+                usuarioSalvo.getId(),
+                usuarioSalvo.getNome(),
+                usuarioSalvo.getEmail(),
+                usuarioSalvo.getFotoUrl(),
+                usuarioSalvo.getIsAdmin()
+        );
+    }
+
+    @Transactional
     public void excluirConta(Integer id) {
         UsuarioEntity usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+
+        participacaoRepository.deleteByUsuarioId(id);
 
         // Opcional: apagar a foto física da pasta usuariosImg ao excluir a conta
         File raizProjeto = new File(System.getProperty("user.dir"));

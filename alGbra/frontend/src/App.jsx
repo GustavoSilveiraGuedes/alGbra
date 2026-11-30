@@ -7,13 +7,14 @@ import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Profile } from "./pages/Profile";
-import { About } from "./pages/About";
+import { Rank } from "./pages/Rank";
 import { DailyChallenge } from "./pages/DailyChallenge";
 import FormulaContainer from "./pages/FormulaContainer";
 
 import "./styles/global.css";
 import "./styles/components.css";
 import "./styles/account.css";
+import "./styles/rank.css";
 import { useEffect } from "react";
 
 export default function App() {
@@ -45,7 +46,7 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/profile" element={<Profile />} />
-              <Route path="/about" element={<About />} />
+              <Route path="/rank" element={<Rank />} />
               <Route path="/dailyChallenge" element={<DailyChallenge />} />
               <Route path="/formula/:id" element={<FormulaContainer />} />
             </Routes>

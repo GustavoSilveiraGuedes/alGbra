@@ -1,18 +1,35 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { UserCircle, ChevronLeft, ChevronRight, ShieldAlert, BookOpen, Layers, Users, Sigma, Flame, Pencil } from "lucide-react";
+import { NewNameModal } from "../components/NewNameModal";
 import { NewPasswordModal } from "../components/NewPasswordModal";
 import { DeleteAccountModal } from "../components/DeleteAccountModal";
 import { AdminCrudModal } from "../components/AdminCrudModal";
 import "../styles/account.css";
 
+function normalizarDataItem(item) {
+  const rawDate = item?.desafioDiario?.dataDesafio || item?.dataDesafio || item?.data;
+  if (!rawDate) return null;
+  if (Array.isArray(rawDate)) {
+    return `${rawDate[0]}-${String(rawDate[1]).padStart(2, "0")}-${String(rawDate[2]).padStart(2, "0")}`;
+  }
+  return rawDate.toString().split("T")[0];
+}
+
 export function Profile() {
-  const { user, logout, getHistoricoParticipacoes, atualizarFotoPerfil } = useAuth();
+  const { user, logout, getHistoricoParticipacoes, getUsuarios, atualizarFotoPerfil } = useAuth();
 
   const [participacoes, setParticipacoes] = useState([]);
+  const [estatisticasGlobais, setEstatisticasGlobais] = useState({
+    vitorias: 0,
+    derrotas: 0,
+    jogadoresPorDia: {},
+  });
+  const [hoveredDay, setHoveredDay] = useState(null);
   const [currentDate, setCurrentDate] = useState(new Date());
 
   // Estados de controle para os modais
+  const [isNewNameOpen, setIsNewNameOpen] = useState(false);
   const [isNewPassOpen, setIsNewPassOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [tipoModalAdmin, setTipoModalAdmin] = useState(null); // "materia", "conteudo", "formula", "usuario" ou null
@@ -27,21 +44,65 @@ export function Profile() {
     }
   }, [user, getHistoricoParticipacoes]);
 
+  const carregarDadosGlobais = useCallback(async () => {
+    if (typeof getUsuarios !== "function") return;
+
+    try {
+      const usuarios = await getUsuarios();
+      if (!Array.isArray(usuarios) || usuarios.length === 0) return;
+
+      let totalVitoriasGlobal = 0;
+      let totalDerrotasGlobal = 0;
+      const jogadoresSetPorDia = new Map();
+
+      await Promise.all(
+          usuarios.map(async (u) => {
+            const historicoUsuario = await getHistoricoParticipacoes(u.id);
+            if (!Array.isArray(historicoUsuario)) return;
+
+            historicoUsuario.forEach((p) => {
+              const acertou = p.acertou === 1 || p.acertou === true;
+              if (acertou) {
+                totalVitoriasGlobal += 1;
+              } else {
+                totalDerrotasGlobal += 1;
+              }
+
+              const dateKey = normalizarDataItem(p);
+              if (dateKey) {
+                if (!jogadoresSetPorDia.has(dateKey)) {
+                  jogadoresSetPorDia.set(dateKey, new Set());
+                }
+                jogadoresSetPorDia.get(dateKey).add(String(u.id));
+              }
+            });
+          })
+      );
+
+      const contagemPorDia = {};
+      jogadoresSetPorDia.forEach((setIds, dataKey) => {
+        contagemPorDia[dataKey] = setIds.size;
+      });
+
+      setEstatisticasGlobais({
+        vitorias: totalVitoriasGlobal,
+        derrotas: totalDerrotasGlobal,
+        jogadoresPorDia: contagemPorDia,
+      });
+    } catch (error) {
+      console.error("Erro ao carregar estatísticas globais:", error);
+    }
+  }, [getUsuarios, getHistoricoParticipacoes]);
+
   useEffect(() => {
     carregarHistorico();
-  }, [carregarHistorico]);
+    carregarDadosGlobais();
+  }, [carregarHistorico, carregarDadosGlobais]);
 
   const statusMap = new Map();
   participacoes.forEach((p) => {
-    const rawDate = p.desafioDiario?.dataDesafio || p.dataDesafio || p.data;
-    if (rawDate) {
-      let dateStr = "";
-      if (Array.isArray(rawDate)) {
-        dateStr = `${rawDate[0]}-${String(rawDate[1]).padStart(2, "0")}-${String(rawDate[2]).padStart(2, "0")}`;
-      } else {
-        dateStr = rawDate.toString().split("T")[0];
-      }
-
+    const dateStr = normalizarDataItem(p);
+    if (dateStr) {
       const acertou = p.acertou === 1 || p.acertou === true;
       statusMap.set(dateStr, acertou ? "win" : "loss");
     }
@@ -79,11 +140,17 @@ export function Profile() {
     }
   }, [streakAtual, user]);
 
+  // Estatísticas individuais do usuário
   const totalPartidas = participacoes.length;
   const vitorias = participacoes.filter((p) => p.acertou === 1 || p.acertou === true).length;
   const derrotas = totalPartidas - vitorias;
   const winRate = totalPartidas > 0 ? Math.round((vitorias / totalPartidas) * 100) : 0;
   const strokeDasharrayWin = `${winRate} ${100 - winRate}`;
+
+  // Estatísticas globais de todos os usuários
+  const totalGlobal = estatisticasGlobais.vitorias + estatisticasGlobais.derrotas;
+  const globalWinRate = totalGlobal > 0 ? Math.round((estatisticasGlobais.vitorias / totalGlobal) * 100) : 0;
+  const strokeDasharrayGlobalWin = `${globalWinRate} ${100 - globalWinRate}`;
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -163,64 +230,80 @@ export function Profile() {
       <div className="account-container fade-in">
         <div className="profile-layout-card">
 
-          {/* COLUNA 1: AVATAR, LÁPIS DE UPLOAD E PAINEL ADMIN */}
-          <div className="profile-left-col">
-            <div className="profile-avatar-wrapper" style={{ position: "relative", display: "inline-block" }}>
-              {avatarUrl ? (
-                  <img src={avatarUrl} alt={user.nome || "Foto de perfil"} className="profile-avatar-img" />
-              ) : (
-                  <UserCircle size={110} strokeWidth={1.5} className="text-secondary" />
+          {/* COLUNA 1: AVATAR, PAINEL ADMIN E GRÁFICO GLOBAL (CANTO INFERIOR ESQUERDO) */}
+          <div className="profile-left-col" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
+            <div>
+              <div className="profile-avatar-wrapper" style={{ position: "relative", display: "inline-block" }}>
+                {avatarUrl ? (
+                    <img src={avatarUrl} alt={user.nome || "Foto de perfil"} className="profile-avatar-img" />
+                ) : (
+                    <UserCircle size={110} strokeWidth={1.5} className="text-secondary" />
+                )}
+
+                <button
+                    type="button"
+                    onClick={() => fileInputRef.current.click()}
+                    title="Alterar foto de perfil"
+                    style={{
+                      position: "absolute",
+                      bottom: "5px",
+                      right: "5px",
+                      backgroundColor: "#12131a",
+                      border: "1px solid #3d3566",
+                      borderRadius: "50%",
+                      width: "32px",
+                      height: "32px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      color: "#ff9600",
+                      transition: "all 0.2s ease"
+                    }}
+                >
+                  <Pencil size={16} />
+                </button>
+
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    style={{ display: "none" }}
+                />
+              </div>
+
+              {user.isAdmin && (
+                  <div className="admin-panel-section fade-in" style={{ width: "100%", marginTop: "24px" }}>
+                    <div className="admin-panel-header">
+                      <ShieldAlert size={18} color="#d4af37" />
+                      <span>Painel de Administração</span>
+                    </div>
+                    <div className="admin-actions-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
+                      <button onClick={() => setTipoModalAdmin("formula")} className="btn-admin-action"><Sigma size={16} /> Fórmulas</button>
+                      <button onClick={() => setTipoModalAdmin("conteudo")} className="btn-admin-action"><BookOpen size={16} /> Conteúdos</button>
+                      <button onClick={() => setTipoModalAdmin("materia")} className="btn-admin-action"><Layers size={16} /> Matérias</button>
+                      <button onClick={() => setTipoModalAdmin("usuario")} className="btn-admin-action"><Users size={16} /> Usuários</button>
+                    </div>
+                  </div>
               )}
-
-              {/* Botão de lápis para disparar o upload de imagem */}
-              <button
-                  type="button"
-                  onClick={() => fileInputRef.current.click()}
-                  title="Alterar foto de perfil"
-                  style={{
-                    position: "absolute",
-                    bottom: "5px",
-                    right: "5px",
-                    backgroundColor: "#12131a",
-                    border: "1px solid #3d3566",
-                    borderRadius: "50%",
-                    width: "32px",
-                    height: "32px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                    color: "#ff9600",
-                    transition: "all 0.2s ease"
-                  }}
-              >
-                <Pencil size={16} />
-              </button>
-
-              {/* Input file invisível controlado pela ref */}
-              <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileChange}
-                  accept="image/*"
-                  style={{ display: "none" }}
-              />
             </div>
 
-            {user.isAdmin && (
-                <div className="admin-panel-section fade-in" style={{ width: "100%", marginTop: "24px" }}>
-                  <div className="admin-panel-header">
-                    <ShieldAlert size={18} color="#d4af37" />
-                    <span>Painel de Administração</span>
-                  </div>
-                  <div className="admin-actions-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
-                    <button onClick={() => setTipoModalAdmin("formula")} className="btn-admin-action"><Sigma size={16} /> Fórmulas</button>
-                    <button onClick={() => setTipoModalAdmin("conteudo")} className="btn-admin-action"><BookOpen size={16} /> Conteúdos</button>
-                    <button onClick={() => setTipoModalAdmin("materia")} className="btn-admin-action"><Layers size={16} /> Matérias</button>
-                    <button onClick={() => setTipoModalAdmin("usuario")} className="btn-admin-action"><Users size={16} /> Usuários</button>
-                  </div>
+            {/* Gráfico Global de Todos os Usuários no Canto Inferior Esquerdo */}
+            <div className="stats-chart-card" style={{ width: "100%", marginTop: "24px" }}>
+              <h3 className="section-title">Taxa de Vitórias Global</h3>
+              <div className="chart-wrapper">
+                <svg viewBox="0 0 36 36" className="circular-chart">
+                  <path className="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path className="circle" strokeDasharray={strokeDasharrayGlobalWin} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <text x="18" y="20.35" className="chart-percentage">{globalWinRate}%</text>
+                </svg>
+                <div className="chart-legend">
+                  <p><span className="dot dot-win"></span> Vitórias: <strong>{estatisticasGlobais.vitorias}</strong></p>
+                  <p><span className="dot dot-loss"></span> Derrotas: <strong>{estatisticasGlobais.derrotas}</strong></p>
                 </div>
-            )}
+              </div>
+            </div>
           </div>
 
           <div className="profile-vertical-divider"></div>
@@ -234,6 +317,7 @@ export function Profile() {
             </div>
 
             <div className="profile-actions-group">
+              <button onClick={() => setIsNewNameOpen(true)} className="btn-profile-outline">Alterar nome</button>
               <button onClick={() => setIsNewPassOpen(true)} className="btn-profile-outline">Alterar senha</button>
               <button onClick={() => setIsDeleteModalOpen(true)} className="btn-profile-danger">Excluir conta</button>
               <button onClick={logout} className="btn-profile-solid">Sair da conta</button>
@@ -267,7 +351,7 @@ export function Profile() {
               </div>
             </div>
 
-            <div className="calendar-card">
+            <div className="calendar-card" style={{ position: "relative" }}>
               <div className="calendar-header">
                 <button
                     onClick={prevMonth}
@@ -294,10 +378,42 @@ export function Profile() {
                   const dayFormatted = String(day).padStart(2, "0");
                   const dateKey = `${year}-${monthFormatted}-${dayFormatted}`;
                   const dayStatus = statusMap.get(dateKey);
+                  const qtdJogadores = estatisticasGlobais.jogadoresPorDia[dateKey] || 0;
+                  const textoTooltip = `${dayFormatted}/${monthFormatted} • ${qtdJogadores} ${qtdJogadores === 1 ? "jogador" : "jogadores"}`;
 
                   return (
-                      <div key={dateKey} className={`cal-day ${dayStatus ? dayStatus : ""}`}>
+                      <div
+                          key={dateKey}
+                          className={`cal-day ${dayStatus ? dayStatus : ""}`}
+                          title={textoTooltip}
+                          onMouseEnter={() => setHoveredDay({ dateKey, dayFormatted, monthFormatted, qtdJogadores })}
+                          onMouseLeave={() => setHoveredDay(null)}
+                          style={{ position: "relative" }}
+                      >
                         <span>{day}</span>
+                        {hoveredDay?.dateKey === dateKey && (
+                            <div
+                                style={{
+                                  position: "absolute",
+                                  bottom: "calc(100% + 6px)",
+                                  left: "50%",
+                                  transform: "translateX(-50%)",
+                                  backgroundColor: "#12131a",
+                                  border: "1px solid #8b7beb",
+                                  color: "#f8f9fa",
+                                  padding: "4px 8px",
+                                  borderRadius: "6px",
+                                  fontSize: "0.72rem",
+                                  fontFamily: "var(--font-code)",
+                                  whiteSpace: "nowrap",
+                                  zIndex: 50,
+                                  pointerEvents: "none",
+                                  boxShadow: "0 6px 16px rgba(0, 0, 0, 0.75)",
+                                }}
+                            >
+                              {qtdJogadores} {qtdJogadores === 1 ? "jogador" : "jogadores"}
+                            </div>
+                        )}
                       </div>
                   );
                 })}
@@ -307,6 +423,13 @@ export function Profile() {
           </div>
 
         </div>
+
+        {/* Modal de alteração de nome */}
+        <NewNameModal
+            isOpen={isNewNameOpen}
+            user={user}
+            onClose={() => setIsNewNameOpen(false)}
+        />
 
         {/* Modal de digitação da nova senha */}
         <NewPasswordModal

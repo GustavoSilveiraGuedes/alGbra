@@ -1,4 +1,4 @@
-INSERT INTO usuario (nome, email, senha, foto_url, is_admin)
+INSERT IGNORE INTO usuario (nome, email, senha, foto_url, is_admin)
 VALUES ('EL Bataton', 'elbatatonn@gmail.com', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', true);
 
 -- 1. MATÉRIAS --

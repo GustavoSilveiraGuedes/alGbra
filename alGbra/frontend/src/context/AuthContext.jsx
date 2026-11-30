@@ -90,6 +90,36 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const atualizarNome = async (userId, novoNome) => {
+    try {
+      const token = localStorage.getItem("@alGbra:token");
+      const response = await fetch(`http://localhost:8080/api/usuarios/${userId}/nome`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token && token !== "token-session" && { Authorization: `Bearer ${token}` }),
+        },
+        body: JSON.stringify({ nome: novoNome }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Erro ao alterar nome.");
+      }
+
+      const usuarioAtualizado = data.usuario?.id
+          ? data.usuario
+          : { ...user, nome: novoNome };
+
+      localStorage.setItem("@alGbra:user", JSON.stringify(usuarioAtualizado));
+      setUser(usuarioAtualizado);
+
+      return { success: true };
+    } catch (error) {
+      return { success: false, message: error.message };
+    }
+  };
+
   const atualizarFotoPerfil = async (userId, imagemFile) => {
     try {
       const formData = new FormData();
@@ -446,8 +476,8 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // --- GERENCIAMENTO DE USUÁRIOS (ADMIN) ---
-  const getUsuariosAdmin = async () => {
+  // --- LISTAGEM DE USUÁRIOS ---
+  const getUsuarios = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/usuarios", {
         method: "GET",
@@ -497,6 +527,7 @@ export function AuthProvider({ children }) {
             login,
             register,
             handleGoogleCallback,
+            atualizarNome,
             atualizarFotoPerfil,
             alterarSenha,
             excluirConta,
@@ -520,7 +551,7 @@ export function AuthProvider({ children }) {
             criarFormula,
             atualizarFormula,
             deletarFormula,
-            getUsuariosAdmin,
+            getUsuarios,
             alternarAdminUsuario,
             deletarUsuarioAdmin,
           }}

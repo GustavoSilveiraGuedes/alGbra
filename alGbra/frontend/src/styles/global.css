@@ -355,12 +355,12 @@ header nav a:hover {
     gap: 36px;
   }
 
-  /* Ordem visual exclusiva no Desktop: Jogar (1) -> About (2) -> Foguinho (3) */
+  /* Ordem visual exclusiva no Desktop: Jogar (1) -> Hank (2) -> Foguinho (3) */
   .nav-btn-challenge {
     order: 1;
   }
 
-  .nav-link-about {
+  .nav-link-rank {
     order: 2;
   }
 

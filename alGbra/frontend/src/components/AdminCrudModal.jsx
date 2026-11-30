@@ -8,7 +8,7 @@ export function AdminCrudModal({ isOpen, tipo, onClose }) {
         getMateriasAdmin, criarMateria, atualizarMateria, deletarMateria,
         getConteudosAdmin, criarConteudo, atualizarConteudo, deletarConteudo,
         getFormulasAdmin, criarFormula, atualizarFormula, deletarFormula,
-        getUsuariosAdmin, alternarAdminUsuario, deletarUsuarioAdmin
+        getUsuarios, alternarAdminUsuario, deletarUsuarioAdmin
     } = useAuth();
 
     const [itens, setItens] = useState([]);
@@ -66,14 +66,14 @@ export function AdminCrudModal({ isOpen, tipo, onClose }) {
             setItens(formulasData);
             setListaConteudos(conteudosData);
         } else if (tipo === "usuario") {
-            if (typeof getUsuariosAdmin === "function") {
-                const data = await getUsuariosAdmin();
+            if (typeof getUsuarios === "function") {
+                const data = await getUsuarios();
                 setItens(data || []);
             } else {
                 setItens([]);
             }
         }
-    }, [tipo, getMateriasAdmin, getConteudosAdmin, getFormulasAdmin, getUsuariosAdmin]);
+    }, [tipo, getMateriasAdmin, getConteudosAdmin, getFormulasAdmin, getUsuarios]);
 
     useEffect(() => {
         if (isOpen) {

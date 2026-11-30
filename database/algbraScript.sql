@@ -44,7 +44,7 @@ CREATE TABLE participacao(
 		FOREIGN KEY (desafioDiario_id) REFERENCES desafioDiario(id)
 );
 
-INSERT INTO usuario (nome, email, senha, foto_url, is_admin)
+IINSERT IGNORE INTO usuario (nome, email, senha, foto_url, is_admin)
 VALUES ('EL Bataton', 'elbatatonn@gmail.com', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', true);
 
 -- 1. MATÉRIAS --
@@ -130,14 +130,3 @@ INSERT IGNORE INTO formula(nome_pt, alias_pt1, alias_pt2, conteudo_id, numero_va
 -- MATEMÁTICA FINANCEIRA --
 ('Juros Simples', '', '', (SELECT id FROM conteudo WHERE nome = 'Matemática Financeira'), 3, '2EM', 'XVII', '', '/formulas/matematica_financeira/juros_simples.jpg', 'Os Juros Simples são um conceito fundamental da matemática financeira utilizado para calcular o rendimento ou o custo do capital ao longo do tempo, em que a taxa incide apenas sobre o valor inicial (capital). Ele é expresso pela fórmula J = C × i × t, onde J representa os juros, C é o capital, i é a taxa de juros e t é o tempo. Esse conceito é normalmente apresentado aos estudantes no início do Ensino Médio.<br><br>Essa fórmula envolve quatro variáveis principais: J, C, i e t. O capital (C) é o montante inicial aplicado ou emprestado, a taxa (i) é expressa em porcentagem associada ao período (ao dia, ao mês ou ao ano), e o tempo (t) deve estar ajustado na mesma unidade da taxa. Além disso, a soma do capital com os juros resultantes gera o montante final (M = C + J).<br><br>O estudo das relações de juros e rendimentos de capital remonta às civilizações antigas, como a Babilônia e a Grécia, onde transações comerciais já aplicavam compensações financeiras. No entanto, a formalização algébrica simbólica das fórmulas financeiras como conhecemos hoje consolidou-se a partir do século XVII na Europa, alinhada à expansão do comércio e das instituições bancárias.<br><br>Devido à sua simplicidade e aplicação direta, a fórmula dos Juros Simples é uma ferramenta essencial no aprendizado de finanças cotidianas, servindo de base para o entendimento do valor do dinheiro no tempo, cálculo de descontos e parcelamentos em curto prazo.', 'https://www.youtube.com/embed/9Tbz7rkrm98'),
 ('Juros Compostos', '', '', (SELECT id FROM conteudo WHERE nome = 'Matemática Financeira'), 4, '2EM', 'XVII', '', '/formulas/matematica_financeira/juros_compostos.jpg', 'Os Juros Compostos são um conceito fundamental da matemática financeira e do sistema financeiro moderno, em que a taxa de juros incide continuamente sobre o montante acumulado do período anterior (juros sobre juros). A fórmula principal é M = C × (1 + i)ᵗ, onde M é o montante acumulado, C é o capital inicial, i é a taxa de juros em decimal e t é o tempo. Esse conteúdo é comumente ensinado aos estudantes durante o Ensino Médio.<br><br>A fórmula envolve quatro variáveis principais: M, C, i e t. O capital representa a quantia aplicada ou financiada, a taxa de juros deve entrar na fórmula na forma decimal (por exemplo, 10% = 0,1), e o tempo atua como um expoente, caracterizando o crescimento (ou desvalorização, se o sinal for negativo) em padrão exponencial.<br><br>Embora práticas de cobrança de juros compostos existissem historicamente desde a Antiguidade, a formalização matemática e o estudo rigoroso das funções exponenciais aplicadas ao crescimento de capital foram amplamente sistematizados a partir do século XVII na Europa com o desenvolvimento dos logaritmos e do cálculo simbólico.<br><br>Devido à sua vasta aplicação prática, o conceito de Juros Compostos é indispensável para a análise de investimentos de médio e longo prazo, empréstimos bancários, financiamentos, faturamentos empresariais e dinâmicas de inflação e desvalorização no mercado financeiro.', 'https://www.youtube.com/embed/ZMsieXqXwMg');
-
--- ANÁLISE COMBINATÓRIA --
-('Permutação Simples', '', '', 'Simple Permutation', '', '', 'Matemática', 'Análise Combinatória', 2, '3EM', 'XVII', ''),
-
-('Permutação Repetição', '', '', 'Repeated Permutation', '', '', 'Matemática', 'Análise Combinatória', NULL, '3EM', 'XVII', ''), -- O NUMERO DE VARIÁVEIS ESTA NULO POIS TAL NUMERO NESSA FORMULA É INDETERMINADO
-
-('Permutação Circular', '', '', 'Circular Permutation', '', '', 'Matemática', 'Análise Combinatória', 2, '3EM', 'XVII', ''),
-
-('Arranjo Simples', '', '', 'Simple Arrangement', '', '', 'Matemática', 'Análise Combinatória', 3, '3EM', 'XVII', ''),
-
-('Combinação Simples', '', '', 'Simple Combination', '', '', 'Matemática', 'Análise Combinatória', 3, '3EM', 'XVII', '');

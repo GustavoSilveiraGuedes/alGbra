@@ -52,6 +52,17 @@ public class UsuarioController {
         }
     }
 
+    @PatchMapping("/{id}/nome")
+    public ResponseEntity<?> atualizarNome(@PathVariable Integer id, @RequestBody Map<String, String> payload) {
+        try {
+            String novoNome = payload.get("nome");
+            UsuarioRespostaDTO atualizado = usuarioService.atualizarNome(id, novoNome);
+            return ResponseEntity.ok(Map.of("success", true, "usuario", atualizado));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> excluirConta(@PathVariable Integer id) {
         try {
