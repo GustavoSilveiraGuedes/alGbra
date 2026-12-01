@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import "../styles/formulaContainer.css"; // Caminho ajustado para a tua pasta styles
+import "../styles/formulaContainer.css";
 
 export default function FormulaContainer() {
     const { id } = useParams();
@@ -27,7 +27,7 @@ export default function FormulaContainer() {
         };
     }, [id, getFormulaById]);
 
-    // Função para tratar o link do YouTube (converte para formato embed do iframe)
+
     const getEmbedUrl = (url) => {
         if (!url || url === 'VIDEO_A_DEFINIR') return null;
         if (url.includes('embed/')) return url;

@@ -3,30 +3,42 @@ import { Flame, Trophy, Medal, Crown, Search, UserCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import "../styles/rank.css";
 
+function extrairDataISO(item) {
+  const raw = item?.desafioDiario?.dataDesafio || item?.dataDesafio || item?.data;
+  if (!raw) return null;
+
+  if (Array.isArray(raw)) {
+    const [ano, mes, dia] = raw;
+    return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+  }
+
+  return String(raw).slice(0, 10);
+}
+
 function calcularStreakDeHistorico(historico) {
   if (!Array.isArray(historico) || historico.length === 0) return 0;
 
-  const datasAcertos = historico
-      .filter((item) => Boolean(item?.acertou) && item?.desafioDiario?.dataDesafio)
-      .map((item) => String(item.desafioDiario.dataDesafio).slice(0, 10));
+  const datasVitoria = historico
+      .filter((item) => item?.acertou === true || item?.acertou === 1)
+      .map(extrairDataISO)
+      .filter(Boolean);
 
-  if (datasAcertos.length === 0) return 0;
+  if (datasVitoria.length === 0) return 0;
 
-  const unicasOrdenadas = [...new Set(datasAcertos)].sort().reverse();
-  let streak = 0;
-  let dataEsperada = new Date(`${unicasOrdenadas[0]}T00:00:00`);
+  const datasOrdenadasDesc = [...new Set(datasVitoria)].sort().reverse();
 
-  for (const dataStr of unicasOrdenadas) {
-    const atual = new Date(`${dataStr}T00:00:00`);
-    const diffDias = Math.round((dataEsperada - atual) / (1000 * 60 * 60 * 24));
+  let streak = 1;
+  let dataAnterior = new Date(`${datasOrdenadasDesc[0]}T00:00:00`);
 
-    if (diffDias === 0) {
+  for (let i = 1; i < datasOrdenadasDesc.length; i++) {
+    const dataAtual = new Date(`${datasOrdenadasDesc[i]}T00:00:00`);
+    const diferencaEmDias = Math.round(
+        (dataAnterior - dataAtual) / (1000 * 60 * 60 * 24)
+    );
+
+    if (diferencaEmDias === 1) {
       streak += 1;
-      dataEsperada.setDate(dataEsperada.getDate() - 1);
-    } else if (diffDias === 1) {
-      streak += 1;
-      dataEsperada = new Date(atual);
-      dataEsperada.setDate(dataEsperada.getDate() - 1);
+      dataAnterior = dataAtual;
     } else {
       break;
     }
@@ -64,12 +76,6 @@ export function Rank() {
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
 
-  const streakLocalUsuario = useMemo(() => {
-    if (!user?.id) return 0;
-    const salvo = localStorage.getItem(`algbra_streak_${user.id}`);
-    return salvo ? Number(salvo) || 0 : 0;
-  }, [user]);
-
   useEffect(() => {
     let ativo = true;
 
@@ -80,19 +86,7 @@ export function Rank() {
       if (!ativo) return;
 
       if (!Array.isArray(listaUsuarios) || listaUsuarios.length === 0) {
-        if (user?.id) {
-          setJogadores([
-            {
-              id: user.id,
-              nome: user.nome || "Você",
-              fotoUrl: user.fotoUrl || null,
-              streak: streakLocalUsuario,
-              isCurrentUser: true,
-            },
-          ]);
-        } else {
-          setJogadores([]);
-        }
+        setJogadores([]);
         setCarregando(false);
         return;
       }
@@ -100,14 +94,14 @@ export function Rank() {
       const jogadoresComStreak = await Promise.all(
           listaUsuarios.map(async (u) => {
             const historico = await getHistoricoParticipacoes(u.id);
-            const streakCalculado = calcularStreakDeHistorico(historico);
+            const streak = calcularStreakDeHistorico(historico);
             const ehAtual = user?.id && String(u.id) === String(user.id);
 
             return {
               id: u.id,
               nome: u.nome || u.email || "Jogador",
               fotoUrl: u.fotoUrl || null,
-              streak: ehAtual ? Math.max(streakCalculado, streakLocalUsuario) : streakCalculado,
+              streak,
               isCurrentUser: Boolean(ehAtual),
             };
           })
@@ -122,7 +116,7 @@ export function Rank() {
     return () => {
       ativo = false;
     };
-  }, [user, streakLocalUsuario, getUsuarios, getHistoricoParticipacoes]);
+  }, [user, getUsuarios, getHistoricoParticipacoes]);
 
   const rankingOrdenado = useMemo(() => {
     return [...jogadores]
@@ -160,7 +154,7 @@ export function Rank() {
       return {
         posicao: null,
         nome: user.nome || "Você",
-        streak: streakLocalUsuario,
+        streak: 0,
         fotoUrl: user.fotoUrl || null,
         acima: null,
         decimo: topDez[9] || null,
@@ -175,7 +169,7 @@ export function Rank() {
       acima,
       decimo: topDez[9] || null,
     };
-  }, [rankingOrdenado, topDez, streakLocalUsuario, user]);
+  }, [rankingOrdenado, topDez, user]);
 
   const listaInferior = useMemo(() => {
     const termo = busca.trim().toLowerCase();

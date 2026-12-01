@@ -12,14 +12,12 @@ export function Register() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  // Estados para controlar o modal de verificação
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState("");
 
   const { register, enviarCodigo, verificarCodigo, handleGoogleCallback } = useAuth();
   const navigate = useNavigate();
 
-  // 1. Ao submeter, chama o context para disparar o e-mail via Brevo
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErro("");
@@ -40,17 +38,14 @@ export function Register() {
       return;
     }
 
-    // Sucesso: guarda o e-mail e abre o modal travando o fluxo
     setRegisteredEmail(email);
     setIsVerifyModalOpen(true);
   };
 
-  // 2. Quando o usuário digita os 6 dígitos no modal
   const handleVerifyCode = async (code) => {
     setErro("");
     setCarregando(true);
 
-    // Valida o código no backend via context
     const verifyResult = await verificarCodigo(registeredEmail, code);
 
     if (!verifyResult.success) {
@@ -59,7 +54,6 @@ export function Register() {
       return;
     }
 
-    // Código correto! Agora faz o cadastro real no sistema
     const registerResult = await register(nome, registeredEmail, senha);
 
     setCarregando(false);
@@ -74,7 +68,6 @@ export function Register() {
     navigate("/profile");
   };
 
-  // 3. Reenviar código
   const handleResendCode = async () => {
     await enviarCodigo(registeredEmail);
   };
@@ -160,7 +153,6 @@ export function Register() {
           </p>
         </div>
 
-        {/* Modal de verificação de e-mail */}
         <VerifyEmail
             isOpen={isVerifyModalOpen}
             email={registeredEmail}

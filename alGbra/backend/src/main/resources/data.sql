@@ -1,11 +1,19 @@
-INSERT IGNORE INTO usuario (nome, email, senha, foto_url, is_admin)
-VALUES ('EL Bataton', 'elbatatonn@gmail.com', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', true);
+-- 1. USUÁRIOS (10 no total: EL Bataton + 9 matemáticos/físicos)
+INSERT IGNORE INTO usuario (nome, email, senha, foto_url, is_admin) VALUES
+('EL Bataton', 'elbatatonn@gmail.com', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', true),
+('Carl Friedrich Gauss', 'gauss@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Leonhard Euler', 'euler@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Isaac Newton', 'newton@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Ada Lovelace', 'lovelace@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Emmy Noether', 'noether@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Alan Turing', 'turing@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Marie Curie', 'curie@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Arquimedes de Siracusa', 'arquimedes@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false),
+('Hypatia de Alexandria', 'hypatia@algbra.edu', '$2a$10$iLjPeM1OmyAP927djqjwhOALUZO0DNFpbJtCXQ2za2eR7qhiOYusy', '', false);
 
--- 1. MATÉRIAS --
-INSERT IGNORE INTO materia (nome) VALUES
-('Matemática');
+-- 2. MATÉRIAS E CONTEÚDOS
+INSERT IGNORE INTO materia (nome) VALUES ('Matemática');
 
--- 2. CONTEÚDOS --
 INSERT IGNORE INTO conteudo (nome, materia_id) VALUES
 ('Funções', (SELECT id FROM materia WHERE nome = 'Matemática')),
 ('Progressões', (SELECT id FROM materia WHERE nome = 'Matemática')),
@@ -14,6 +22,7 @@ INSERT IGNORE INTO conteudo (nome, materia_id) VALUES
 ('Geometria Analítica', (SELECT id FROM materia WHERE nome = 'Matemática')),
 ('Análise Combinatória', (SELECT id FROM materia WHERE nome = 'Matemática')),
 ('Matemática Financeira', (SELECT id FROM materia WHERE nome = 'Matemática'));
+
 
 -- 3. FÓRMULAS --
 INSERT IGNORE INTO formula(nome_pt, alias_pt1, alias_pt2, conteudo_id, numero_variaveis, periodo_ensinado, seculo, autor, imagem_url, descricao, video_url) VALUES
@@ -84,3 +93,119 @@ INSERT IGNORE INTO formula(nome_pt, alias_pt1, alias_pt2, conteudo_id, numero_va
 -- MATEMÁTICA FINANCEIRA --
 ('Juros Simples', '', '', (SELECT id FROM conteudo WHERE nome = 'Matemática Financeira'), 3, '2EM', 'XVII', '', '/formulas/matematica_financeira/juros_simples.jpg', 'Os Juros Simples são um conceito fundamental da matemática financeira utilizado para calcular o rendimento ou o custo do capital ao longo do tempo, em que a taxa incide apenas sobre o valor inicial (capital). Ele é expresso pela fórmula J = C × i × t, onde J representa os juros, C é o capital, i é a taxa de juros e t é o tempo. Esse conceito é normalmente apresentado aos estudantes no início do Ensino Médio.<br><br>Essa fórmula envolve quatro variáveis principais: J, C, i e t. O capital (C) é o montante inicial aplicado ou emprestado, a taxa (i) é expressa em porcentagem associada ao período (ao dia, ao mês ou ao ano), e o tempo (t) deve estar ajustado na mesma unidade da taxa. Além disso, a soma do capital com os juros resultantes gera o montante final (M = C + J).<br><br>O estudo das relações de juros e rendimentos de capital remonta às civilizações antigas, como a Babilônia e a Grécia, onde transações comerciais já aplicavam compensações financeiras. No entanto, a formalização algébrica simbólica das fórmulas financeiras como conhecemos hoje consolidou-se a partir do século XVII na Europa, alinhada à expansão do comércio e das instituições bancárias.<br><br>Devido à sua simplicidade e aplicação direta, a fórmula dos Juros Simples é uma ferramenta essencial no aprendizado de finanças cotidianas, servindo de base para o entendimento do valor do dinheiro no tempo, cálculo de descontos e parcelamentos em curto prazo.', 'https://www.youtube.com/embed/9Tbz7rkrm98'),
 ('Juros Compostos', '', '', (SELECT id FROM conteudo WHERE nome = 'Matemática Financeira'), 4, '2EM', 'XVII', '', '/formulas/matematica_financeira/juros_compostos.jpg', 'Os Juros Compostos são um conceito fundamental da matemática financeira e do sistema financeiro moderno, em que a taxa de juros incide continuamente sobre o montante acumulado do período anterior (juros sobre juros). A fórmula principal é M = C × (1 + i)ᵗ, onde M é o montante acumulado, C é o capital inicial, i é a taxa de juros em decimal e t é o tempo. Esse conteúdo é comumente ensinado aos estudantes durante o Ensino Médio.<br><br>A fórmula envolve quatro variáveis principais: M, C, i e t. O capital representa a quantia aplicada ou financiada, a taxa de juros deve entrar na fórmula na forma decimal (por exemplo, 10% = 0,1), e o tempo atua como um expoente, caracterizando o crescimento (ou desvalorização, se o sinal for negativo) em padrão exponencial.<br><br>Embora práticas de cobrança de juros compostos existissem historicamente desde a Antiguidade, a formalização matemática e o estudo rigoroso das funções exponenciais aplicadas ao crescimento de capital foram amplamente sistematizados a partir do século XVII na Europa com o desenvolvimento dos logaritmos e do cálculo simbólico.<br><br>Devido à sua vasta aplicação prática, o conceito de Juros Compostos é indispensável para a análise de investimentos de médio e longo prazo, empréstimos bancários, financiamentos, faturamentos empresariais e dinâmicas de inflação e desvalorização no mercado financeiro.', 'https://www.youtube.com/embed/ZMsieXqXwMg');
+
+-- 3. DESAFIOS DIÁRIOS (30 dias: 2026-11-02 até 2026-12-01)
+INSERT IGNORE INTO desafio_diario (data_desafio, formula_id) VALUES
+('2026-11-02', (SELECT id FROM formula WHERE nome_pt = 'Função Primeiro Grau' LIMIT 1)),
+('2026-11-03', (SELECT id FROM formula WHERE nome_pt = 'Fórmula Bhaskara' LIMIT 1)),
+('2026-11-04', (SELECT id FROM formula WHERE nome_pt = 'Coordenada x Vértice' LIMIT 1)),
+('2026-11-05', (SELECT id FROM formula WHERE nome_pt = 'Progressão Aritmética Termo Geral' LIMIT 1)),
+('2026-11-06', (SELECT id FROM formula WHERE nome_pt = 'Progressão Aritmética Razão' LIMIT 1)),
+('2026-11-07', (SELECT id FROM formula WHERE nome_pt = 'Progressão Aritmética Soma Termos' LIMIT 1)),
+('2026-11-08', (SELECT id FROM formula WHERE nome_pt = 'Progressão Aritmética Número Termos' LIMIT 1)),
+('2026-11-09', (SELECT id FROM formula WHERE nome_pt = 'Progressão Geométrica Termo Geral' LIMIT 1)),
+('2026-11-10', (SELECT id FROM formula WHERE nome_pt = 'Progressão Geométrica Razão' LIMIT 1)),
+('2026-11-11', (SELECT id FROM formula WHERE nome_pt = 'Progressão Geométrica Soma Termos' LIMIT 1)),
+('2026-11-12', (SELECT id FROM formula WHERE nome_pt = 'Progressão Geométrica Número Termos' LIMIT 1)),
+('2026-11-13', (SELECT id FROM formula WHERE nome_pt = 'Soma Ângulos Internos' LIMIT 1)),
+('2026-11-14', (SELECT id FROM formula WHERE nome_pt = 'Soma Ângulos Externos' LIMIT 1)),
+('2026-11-15', (SELECT id FROM formula WHERE nome_pt = 'Número Diagonais' LIMIT 1)),
+('2026-11-16', (SELECT id FROM formula WHERE nome_pt = 'Área Círculo' LIMIT 1)),
+('2026-11-17', (SELECT id FROM formula WHERE nome_pt = 'Área Coroa Circular' LIMIT 1)),
+('2026-11-18', (SELECT id FROM formula WHERE nome_pt = 'Área Setor Circular' LIMIT 1)),
+('2026-11-19', (SELECT id FROM formula WHERE nome_pt = 'Área Segmento Circular' LIMIT 1)),
+('2026-11-20', (SELECT id FROM formula WHERE nome_pt = 'Área Triângulo' LIMIT 1)),
+('2026-11-21', (SELECT id FROM formula WHERE nome_pt = 'Apótema Triangulo' LIMIT 1)),
+('2026-11-22', (SELECT id FROM formula WHERE nome_pt = 'Teorema Pitágoras' LIMIT 1)),
+('2026-11-23', (SELECT id FROM formula WHERE nome_pt = 'Área Quadrado' LIMIT 1)),
+('2026-11-24', (SELECT id FROM formula WHERE nome_pt = 'Diagonal Quadrado' LIMIT 1)),
+('2026-11-25', (SELECT id FROM formula WHERE nome_pt = 'Apótema Quadrado' LIMIT 1)),
+('2026-11-26', (SELECT id FROM formula WHERE nome_pt = 'Área Retângulo' LIMIT 1)),
+('2026-11-27', (SELECT id FROM formula WHERE nome_pt = 'Área Trapézio' LIMIT 1)),
+('2026-11-28', (SELECT id FROM formula WHERE nome_pt = 'Área Losango' LIMIT 1)),
+('2026-11-29', (SELECT id FROM formula WHERE nome_pt = 'Área Hexágono' LIMIT 1)),
+('2026-11-30', (SELECT id FROM formula WHERE nome_pt = 'Juros Simples' LIMIT 1)),
+('2026-12-01', (SELECT id FROM formula WHERE nome_pt = 'Juros Compostos' LIMIT 1));
+
+-- 4. PARTICIPAÇÕES
+
+-- 1º LUGAR: EL Bataton -> 30 dias de ofensiva (2026-11-02 a 2026-12-01)
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou)
+SELECT u.id, d.id, true
+FROM usuario u
+         CROSS JOIN desafio_diario d
+WHERE u.email = 'elbatatonn@gmail.com'
+  AND d.data_desafio BETWEEN '2026-11-02' AND '2026-12-01';
+
+-- 2º LUGAR: Carl Friedrich Gauss -> 12 dias de ofensiva (2026-11-20 a 2026-12-01) + histórico anterior
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou)
+SELECT u.id, d.id, true
+FROM usuario u
+         CROSS JOIN desafio_diario d
+WHERE u.email = 'gauss@algbra.edu'
+  AND d.data_desafio BETWEEN '2026-11-20' AND '2026-12-01';
+
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'gauss@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-10'), true),
+((SELECT id FROM usuario WHERE email = 'gauss@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-15'), true),
+((SELECT id FROM usuario WHERE email = 'gauss@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-19'), false);
+
+-- 3º LUGAR: Leonhard Euler -> 4 dias de ofensiva (2026-11-28 a 2026-12-01) + histórico anterior
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-12'), true),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-18'), true),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-25'), true),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-27'), false),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-28'), true),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-29'), true),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-30'), true),
+((SELECT id FROM usuario WHERE email = 'euler@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-12-01'), true);
+
+-- 4º LUGAR: Isaac Newton -> 2 dias de ofensiva (2026-11-30 e 2026-12-01) + histórico anterior
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'newton@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-08'), true),
+((SELECT id FROM usuario WHERE email = 'newton@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-16'), true),
+((SELECT id FROM usuario WHERE email = 'newton@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-24'), true),
+((SELECT id FROM usuario WHERE email = 'newton@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-29'), false),
+((SELECT id FROM usuario WHERE email = 'newton@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-30'), true),
+((SELECT id FROM usuario WHERE email = 'newton@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-12-01'), true);
+
+-- 5º LUGAR: Ada Lovelace -> 2 dias de ofensiva (2026-11-30 e 2026-12-01) + histórico anterior
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'lovelace@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-11'), true),
+((SELECT id FROM usuario WHERE email = 'lovelace@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-22'), true),
+((SELECT id FROM usuario WHERE email = 'lovelace@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-28'), false),
+((SELECT id FROM usuario WHERE email = 'lovelace@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-30'), true),
+((SELECT id FROM usuario WHERE email = 'lovelace@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-12-01'), true);
+
+-- 6º AO 10º LUGAR -> 0 dias de ofensiva
+
+-- Emmy Noether (0 de ofensiva)
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'noether@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-05'), true),
+((SELECT id FROM usuario WHERE email = 'noether@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-14'), true),
+((SELECT id FROM usuario WHERE email = 'noether@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-23'), true),
+((SELECT id FROM usuario WHERE email = 'noether@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-12-01'), false);
+
+-- Alan Turing (0 de ofensiva)
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'turing@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-07'), true),
+((SELECT id FROM usuario WHERE email = 'turing@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-19'), true),
+((SELECT id FROM usuario WHERE email = 'turing@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-26'), false);
+
+-- Marie Curie (0 de ofensiva)
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'curie@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-09'), true),
+((SELECT id FROM usuario WHERE email = 'curie@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-21'), false),
+((SELECT id FROM usuario WHERE email = 'curie@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-27'), true);
+
+-- Arquimedes de Siracusa (0 de ofensiva)
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'arquimedes@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-13'), false),
+((SELECT id FROM usuario WHERE email = 'arquimedes@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-25'), true),
+((SELECT id FROM usuario WHERE email = 'arquimedes@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-30'), false);
+
+-- Hypatia de Alexandria (0 de ofensiva)
+INSERT IGNORE INTO participacao (usuario_id, desafio_diario_id, acertou) VALUES
+((SELECT id FROM usuario WHERE email = 'hypatia@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-06'), true),
+((SELECT id FROM usuario WHERE email = 'hypatia@algbra.edu'), (SELECT id FROM desafio_diario WHERE data_desafio = '2026-11-17'), false);

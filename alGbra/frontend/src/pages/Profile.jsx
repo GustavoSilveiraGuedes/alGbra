@@ -7,13 +7,8 @@ import { DeleteAccountModal } from "../components/DeleteAccountModal";
 import { AdminCrudModal } from "../components/AdminCrudModal";
 import "../styles/account.css";
 
-function normalizarDataItem(item) {
-  const rawDate = item?.desafioDiario?.dataDesafio || item?.dataDesafio || item?.data;
-  if (!rawDate) return null;
-  if (Array.isArray(rawDate)) {
-    return `${rawDate[0]}-${String(rawDate[1]).padStart(2, "0")}-${String(rawDate[2]).padStart(2, "0")}`;
-  }
-  return rawDate.toString().split("T")[0];
+function obterDataParticipacao(item) {
+  return item?.desafioDiario?.dataDesafio || item?.dataDesafio || item?.data || null;
 }
 
 export function Profile() {
@@ -28,13 +23,11 @@ export function Profile() {
   const [hoveredDay, setHoveredDay] = useState(null);
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  // Estados de controle para os modais
   const [isNewNameOpen, setIsNewNameOpen] = useState(false);
   const [isNewPassOpen, setIsNewPassOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [tipoModalAdmin, setTipoModalAdmin] = useState(null); // "materia", "conteudo", "formula", "usuario" ou null
+  const [tipoModalAdmin, setTipoModalAdmin] = useState(null);
 
-  // Referência para o input de arquivo invisível (upload da foto pelo lápis)
   const fileInputRef = useRef(null);
 
   const carregarHistorico = useCallback(async () => {
@@ -68,7 +61,7 @@ export function Profile() {
                 totalDerrotasGlobal += 1;
               }
 
-              const dateKey = normalizarDataItem(p);
+              const dateKey = obterDataParticipacao(p);
               if (dateKey) {
                 if (!jogadoresSetPorDia.has(dateKey)) {
                   jogadoresSetPorDia.set(dateKey, new Set());
@@ -101,7 +94,7 @@ export function Profile() {
 
   const statusMap = new Map();
   participacoes.forEach((p) => {
-    const dateStr = normalizarDataItem(p);
+    const dateStr = obterDataParticipacao(p);
     if (dateStr) {
       const acertou = p.acertou === 1 || p.acertou === true;
       statusMap.set(dateStr, acertou ? "win" : "loss");
@@ -133,21 +126,12 @@ export function Profile() {
 
   const streakAtual = calculateStreak();
 
-  useEffect(() => {
-    if (user?.id) {
-      localStorage.setItem(`algbra_streak_${user.id}`, streakAtual);
-      window.dispatchEvent(new Event("streak-updated"));
-    }
-  }, [streakAtual, user]);
-
-  // Estatísticas individuais do usuário
   const totalPartidas = participacoes.length;
   const vitorias = participacoes.filter((p) => p.acertou === 1 || p.acertou === true).length;
   const derrotas = totalPartidas - vitorias;
   const winRate = totalPartidas > 0 ? Math.round((vitorias / totalPartidas) * 100) : 0;
   const strokeDasharrayWin = `${winRate} ${100 - winRate}`;
 
-  // Estatísticas globais de todos os usuários
   const totalGlobal = estatisticasGlobais.vitorias + estatisticasGlobais.derrotas;
   const globalWinRate = totalGlobal > 0 ? Math.round((estatisticasGlobais.vitorias / totalGlobal) * 100) : 0;
   const strokeDasharrayGlobalWin = `${globalWinRate} ${100 - globalWinRate}`;
@@ -159,12 +143,9 @@ export function Profile() {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const datasHistorico = participacoes
-      .map(p => p.desafioDiario?.dataDesafio || p.dataDesafio || p.data)
+      .map(obterDataParticipacao)
       .filter(Boolean)
-      .map(d => {
-        if (Array.isArray(d)) return new Date(d[0], d[1] - 1, d[2]);
-        return new Date(d.toString().split("T")[0]);
-      });
+      .map((d) => new Date(`${d}T00:00:00`));
 
   const primeiraDataRegistro = datasHistorico.length > 0
       ? new Date(Math.min(...datasHistorico))
@@ -203,7 +184,6 @@ export function Profile() {
     daysArray.push(d);
   }
 
-  // Função disparada ao selecionar uma imagem no input de arquivo via lápis
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file && user?.id) {
@@ -230,7 +210,6 @@ export function Profile() {
       <div className="account-container fade-in">
         <div className="profile-layout-card">
 
-          {/* COLUNA 1: AVATAR, PAINEL ADMIN E GRÁFICO GLOBAL (CANTO INFERIOR ESQUERDO) */}
           <div className="profile-left-col" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
             <div>
               <div className="profile-avatar-wrapper" style={{ position: "relative", display: "inline-block" }}>
@@ -289,7 +268,6 @@ export function Profile() {
               )}
             </div>
 
-            {/* Gráfico Global de Todos os Usuários no Canto Inferior Esquerdo */}
             <div className="stats-chart-card" style={{ width: "100%", marginTop: "24px" }}>
               <h3 className="section-title">Taxa de Vitórias Global</h3>
               <div className="chart-wrapper">
@@ -308,7 +286,6 @@ export function Profile() {
 
           <div className="profile-vertical-divider"></div>
 
-          {/* COLUNA 2: DADOS & AÇÕES */}
           <div className="profile-center-col" style={{ justifyContent: "flex-start" }}>
             <div className="profile-info-group">
               <p><strong>Nome:</strong> <span>{user.nome || "Não informado"}</span></p>
@@ -319,14 +296,13 @@ export function Profile() {
             <div className="profile-actions-group">
               <button onClick={() => setIsNewNameOpen(true)} className="btn-profile-outline">Alterar nome</button>
               <button onClick={() => setIsNewPassOpen(true)} className="btn-profile-outline">Alterar senha</button>
-              <button onClick={() => setIsDeleteModalOpen(true)} className="btn-profile-danger">Excluir conta</button>
               <button onClick={logout} className="btn-profile-solid">Sair da conta</button>
+              <button onClick={() => setIsDeleteModalOpen(true)} className="btn-profile-danger">Excluir conta</button>
             </div>
           </div>
 
           <div className="profile-vertical-divider"></div>
 
-          {/* COLUNA 3: ESTATÍSTICAS, STREAK E CALENDÁRIO */}
           <div className="profile-right-col">
 
             <div className={`streak-badge-card ${streakAtual === 0 ? "inactive" : "active"}`}>
@@ -338,9 +314,7 @@ export function Profile() {
               <h3 className="section-title">Taxa de Vitórias</h3>
               <div className="chart-wrapper">
                 <svg viewBox="0 0 36 36" className="circular-chart">
-                  {/* Fundo Vermelho (Derrotas / Base) */}
                   <path className="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                  {/* Círculo de Vitórias por cima */}
                   <path className="circle" strokeDasharray={strokeDasharrayWin} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                   <text x="18" y="20.35" className="chart-percentage">{winRate}%</text>
                 </svg>
@@ -424,28 +398,24 @@ export function Profile() {
 
         </div>
 
-        {/* Modal de alteração de nome */}
         <NewNameModal
             isOpen={isNewNameOpen}
             user={user}
             onClose={() => setIsNewNameOpen(false)}
         />
 
-        {/* Modal de digitação da nova senha */}
         <NewPasswordModal
             isOpen={isNewPassOpen}
             email={user.email}
             onClose={() => setIsNewPassOpen(false)}
         />
 
-        {/* Modal de exclusão de conta */}
         <DeleteAccountModal
             isOpen={isDeleteModalOpen}
             user={user}
             onClose={() => setIsDeleteModalOpen(false)}
         />
 
-        {/* Modal genérico de gerenciamento Admin (Matérias, Conteúdos, Fórmulas e Usuários) */}
         <AdminCrudModal
             isOpen={tipoModalAdmin !== null}
             tipo={tipoModalAdmin}

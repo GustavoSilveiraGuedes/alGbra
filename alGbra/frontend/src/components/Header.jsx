@@ -1,29 +1,63 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Sigma, UserCircle, Flame, Gamepad2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
+function obterDataParticipacao(item) {
+  return item?.desafioDiario?.dataDesafio || item?.dataDesafio || item?.data || null;
+}
+
+function calcularStreak(historico) {
+  if (!Array.isArray(historico) || historico.length === 0) return 0;
+
+  const statusMap = new Map();
+  historico.forEach((p) => {
+    const dateStr = obterDataParticipacao(p);
+    if (dateStr) {
+      const acertou = p.acertou === 1 || p.acertou === true;
+      statusMap.set(dateStr, acertou ? "win" : "loss");
+    }
+  });
+
+  let streak = 0;
+  const checkDate = new Date();
+  checkDate.setHours(0, 0, 0, 0);
+  const hojeKey = checkDate.toISOString().split("T")[0];
+
+  while (true) {
+    const dateKey = checkDate.toISOString().split("T")[0];
+    const status = statusMap.get(dateKey);
+
+    if (status === "win") {
+      streak++;
+    } else if (dateKey !== hojeKey || status === "loss") {
+      break;
+    }
+
+    checkDate.setDate(checkDate.getDate() - 1);
+  }
+
+  return streak;
+}
+
 export function Header() {
-  const { user } = useAuth();
+  const { user, getHistoricoParticipacoes } = useAuth();
   const navigate = useNavigate();
   const [streakCount, setStreakCount] = useState(0);
 
-  const atualizarStreakHeader = () => {
-    if (user?.id) {
-      const savedStreak = localStorage.getItem(`algbra_streak_${user.id}`);
-      setStreakCount(savedStreak ? Number(savedStreak) : 0);
-    } else {
+  const carregarStreak = useCallback(async () => {
+    if (!user?.id || typeof getHistoricoParticipacoes !== "function") {
       setStreakCount(0);
+      return;
     }
-  };
+
+    const historico = await getHistoricoParticipacoes(user.id);
+    setStreakCount(calcularStreak(historico));
+  }, [user, getHistoricoParticipacoes]);
 
   useEffect(() => {
-    atualizarStreakHeader();
-    window.addEventListener("streak-updated", atualizarStreakHeader);
-    return () => {
-      window.removeEventListener("streak-updated", atualizarStreakHeader);
-    };
-  }, [user]);
+    carregarStreak();
+  }, [carregarStreak]);
 
   const handleUserClick = (e) => {
     e.preventDefault();
